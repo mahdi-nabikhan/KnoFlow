@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: knoflow_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: knoflow
+      POSTGRES_PASSWORD: knoflow_dev_password
+      POSTGRES_DB: knoflow_db
+    ports:
+      - "127.0.0.1:25432:5432"
+    volumes:
+      - knoflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U knoflow -d knoflow_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  knoflow_pgdata:

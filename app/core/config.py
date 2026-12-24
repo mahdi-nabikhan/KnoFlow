@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     DATABASE_URL: str = (
         "postgresql+asyncpg://knoflow:knoflow_dev_password@127.0.0.1:25432/knoflow_db"
     )
+    MIGRATION_DATABASE_URL: str = (
+        "postgresql+asyncpg://knoflow:knoflow_dev_password@127.0.0.1:25432/knoflow_db"
+    )
     DB_POOL_SIZE: int = 10
     DB_MAX_OVERFLOW: int = 20
     DB_ECHO: bool = False

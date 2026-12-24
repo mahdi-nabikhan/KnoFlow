@@ -4,14 +4,14 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.credit_ledger.models import LadgerEntryType
+from app.modules.credit_ledger.models import LedgerEntryType
 
 
 class CreditTransactionRequest(BaseModel):
-    amount: int = Field(ge=0, description="مقدار اعتبار عدد صحیح مثبت")
+    amount: int = Field(gt=0, description="مقدار اعتبار (عدد صحیح مثبت)")
     reference_type: str | None = Field(default=None, max_length=64)
     reference_id: str | None = Field(default=None, max_length=128)
-    metadata_json: dict[str | Any] | None = Field(default=None)
+    metadata_json: dict[str, Any] | None = Field(default=None)
 
 
 class WalletResponse(BaseModel):
@@ -31,10 +31,11 @@ class LedgerEntryResponse(BaseModel):
     id: UUID
     tenant_id: UUID
     wallet_id: UUID
-    entry_type: LadgerEntryType
+    entry_type: LedgerEntryType
     amount: int
     balance_after: int
-    idempotency_key: str | None
+    idempotency_key: str
+    reference_type: str | None
     reference_id: str | None
     metadata_json: dict[str, Any] | None
     created_at: datetime

@@ -1,10 +1,7 @@
 from typing import Annotated
-from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, Header, HTTPException, Query, Response, status
 
-from app.core.database import get_current_tenant_id, get_tenant_db
 from app.modules.credit_ledger import service
 from app.modules.credit_ledger.exceptions import (
     IdempotencyKeyConflictError,
@@ -17,6 +14,7 @@ from app.modules.credit_ledger.schemas import (
     TransactionResult,
     WalletResponse,
 )
+from app.modules.identity.dependencies import CurrentTenantId, TenantDbSession
 
 router = APIRouter(prefix="/api/v1/credits", tags=["credit-ledger"])
 
@@ -28,8 +26,8 @@ IdempotencyKeyHeader = Annotated[
 
 @router.get("/wallet", response_model=WalletResponse)
 async def get_wallet_endpoint(
-    tenant_id: Annotated[UUID, Depends(get_current_tenant_id)],
-    session: Annotated[AsyncSession, Depends(get_tenant_db)],
+    tenant_id: CurrentTenantId,
+    session: TenantDbSession,
 ) -> WalletResponse:
     try:
         wallet = await service.get_wallet(session, tenant_id)
@@ -50,8 +48,8 @@ async def credit_wallet_endpoint(
     payload: CreditTransactionRequest,
     response: Response,
     idempotency_key: IdempotencyKeyHeader,
-    tenant_id: Annotated[UUID, Depends(get_current_tenant_id)],
-    session: Annotated[AsyncSession, Depends(get_tenant_db)],
+    tenant_id: CurrentTenantId,
+    session: TenantDbSession,
 ) -> TransactionResult:
     try:
         result = await service.credit_wallet(
@@ -83,8 +81,8 @@ async def debit_wallet_endpoint(
     payload: CreditTransactionRequest,
     response: Response,
     idempotency_key: IdempotencyKeyHeader,
-    tenant_id: Annotated[UUID, Depends(get_current_tenant_id)],
-    session: Annotated[AsyncSession, Depends(get_tenant_db)],
+    tenant_id: CurrentTenantId,
+    session: TenantDbSession,
 ) -> TransactionResult:
     try:
         result = await service.debit_wallet(
@@ -126,8 +124,8 @@ async def refund_wallet_endpoint(
     payload: CreditTransactionRequest,
     response: Response,
     idempotency_key: IdempotencyKeyHeader,
-    tenant_id: Annotated[UUID, Depends(get_current_tenant_id)],
-    session: Annotated[AsyncSession, Depends(get_tenant_db)],
+    tenant_id: CurrentTenantId,
+    session: TenantDbSession,
 ) -> TransactionResult:
     try:
         result = await service.refund_wallet(
@@ -152,8 +150,8 @@ async def refund_wallet_endpoint(
 
 @router.get("/entries", response_model=list[LedgerEntryResponse])
 async def list_entries_endpoint(
-    tenant_id: Annotated[UUID, Depends(get_current_tenant_id)],
-    session: Annotated[AsyncSession, Depends(get_tenant_db)],
+    tenant_id: CurrentTenantId,
+    session: TenantDbSession,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[LedgerEntryResponse]:

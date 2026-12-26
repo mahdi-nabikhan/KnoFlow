@@ -1,10 +1,14 @@
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.database import AsyncSessionFactory, get_db
 from app.modules.identity.exceptions import InvalidTokenError
 from app.modules.identity.models import UserRole
 from app.modules.identity.security import decode_token
@@ -41,3 +45,26 @@ async def get_auth_context(
             detail=" invalid or expired access token",
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
+
+
+async def get_current_tenant_id(
+    auth: Annotated[AuthContext, Depends(get_auth_context)],
+) -> UUID:
+    return auth.tenant_id
+
+
+async def get_tenant_db(
+    auth: Annotated[AuthContext, Depends(get_auth_context)],
+) -> AsyncGenerator[AsyncSession, None]:
+    async with AsyncSessionFactory() as session, session.begin():
+        await session.execute(
+            text("SELECT set_config('app.current_tenant_id', :tenant_id, true)"),
+            {"tenant_id": str(auth.tenant_id)},
+        )
+        yield session
+
+
+DbSession = Annotated[AsyncSession, Depends(get_db)]
+CurrentAuth = Annotated[AuthContext, Depends(get_auth_context)]
+CurrentTenantId = Annotated[UUID, Depends(get_current_tenant_id)]
+TenantDbSession = Annotated[AsyncSession, Depends(get_tenant_db)]

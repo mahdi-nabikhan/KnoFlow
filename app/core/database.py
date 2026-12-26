@@ -1,9 +1,6 @@
 from collections.abc import AsyncGenerator, AsyncIterator
-from typing import Annotated
-from uuid import UUID
 
-from fastapi import Depends, Header
-from sqlalchemy import MetaData, text
+from sqlalchemy import MetaData
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -30,7 +27,6 @@ engine = create_async_engine(
     pool_pre_ping=True,
 )
 
-
 AsyncSessionFactory = async_sessionmaker(
     bind=engine, class_=AsyncSession, expire_on_commit=False, autoflush=False
 )
@@ -38,23 +34,6 @@ AsyncSessionFactory = async_sessionmaker(
 
 async def get_db_session() -> AsyncIterator[AsyncSession]:
     async with AsyncSessionFactory() as session:
-        yield session
-
-
-async def get_current_tenant_id(
-    x_tenant_id: Annotated[UUID, Header(alias="X-Tenant-ID")],
-) -> UUID:
-    return x_tenant_id
-
-
-async def get_tenant_db(
-    tenant_id: Annotated[UUID, Depends(get_current_tenant_id)],
-) -> AsyncGenerator:
-    async with AsyncSessionFactory() as session, session.begin():
-        await session.execute(
-            text("SELECT set_config('app.current_tenant_id',:tenant_id,true)"),
-            {"tenant_id": str(tenant_id)},
-        )
         yield session
 
 

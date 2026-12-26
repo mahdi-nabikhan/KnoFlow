@@ -14,7 +14,7 @@ class RegisterRequest(BaseModel):
     confirm_password: str = Field(..., max_length=128, min_length=8)
     fullname: str = Field(default=None, max_length=256)
 
-    @model_validator
+    @model_validator(mode="after")
     def password_match(self) -> "RegisterRequest":
         if self.password != self.confirm_password:
             raise ValueError("password most be match")

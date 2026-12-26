@@ -17,7 +17,7 @@ def hash_password(plain_password: str) -> str:
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return password_hash.verify(hash=hash_password, password=password_hash)
+    return password_hash.verify(password=plain_password, hash=hashed_password)
 
 
 def create_access_token(*, user_id: UUID, tenant_id: UUID, role: str) -> str:
@@ -30,10 +30,10 @@ def create_access_token(*, user_id: UUID, tenant_id: UUID, role: str) -> str:
         "iat": now,
         "exp": now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
     }
-    return jwt.decode(
-        settings.JWT_SECRET_KEY,
+    return jwt.encode(
         payload=payload,
-        algorithms=settings.JWT_ALGORITHM,
+        key=settings.JWT_SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM,
     )
 
 

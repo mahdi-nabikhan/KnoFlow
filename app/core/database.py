@@ -56,3 +56,8 @@ async def get_tenant_db(
             {"tenant_id": str(tenant_id)},
         )
         yield session
+
+
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    async with AsyncSessionFactory() as session, session.begin():
+        yield session

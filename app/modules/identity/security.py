@@ -1,9 +1,9 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
 import jwt
-from jwt import InvalidTokenError as PyJWRERROR
+from jwt import InvalidTokenError as PyJWTError
 from pwdlib import PasswordHash
 
 from app.core.config import settings
@@ -21,8 +21,8 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_access_token(*, user_id: UUID, tenant_id: UUID, role: str) -> str:
-    now = datetime.now()
-    payload: dict[str | Any] = {
+    now = datetime.now(UTC)
+    payload: dict[str, Any] = {
         "sub": str(user_id),
         "tid": str(tenant_id),
         "role": role,
@@ -38,30 +38,33 @@ def create_access_token(*, user_id: UUID, tenant_id: UUID, role: str) -> str:
 
 
 def create_refresh_token(*, user_id: UUID, tenant_id: UUID) -> str:
-    now = datetime.now()
-    payload: dict[str | Any] = {
+    now = datetime.now(UTC)
+    payload: dict[str, Any] = {
         "sub": str(user_id),
         "tid": str(tenant_id),
         "type": "refresh",
         "iat": now,
         "exp": now + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
     }
-
     return jwt.encode(
-        payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM
+        payload=payload,
+        key=settings.JWT_SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM,
     )
 
 
-def decode_token(token: str, *, expacted_type: str) -> dict[str | Any]:
+def decode_token(token: str, *, expected_type: str) -> dict[str, Any]:
     try:
         payload = jwt.decode(
-            token, settings.JWT_SECRET_KEY, algorithms=settings.JWT_ALGORITHM
+            token,
+            settings.JWT_SECRET_KEY,
+            algorithms=[settings.JWT_ALGORITHM],
         )
+    except PyJWTError as exc:
+        raise InvalidTokenError("Invalid or expired token") from exc
 
-    except PyJWRERROR as exp:
-        raise InvalidTokenError("invalid or expired token") from exp
-    if payload.get("type") != expacted_type:
-        raise InvalidTokenError(f"Expected a {expacted_type} token")
+    if payload.get("type") != expected_type:
+        raise InvalidTokenError(f"Expected a {expected_type} token")
     if not payload.get("sub") or not payload.get("tid"):
         raise InvalidTokenError("Token payload is missing required claims")
     return payload

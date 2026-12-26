@@ -118,7 +118,7 @@ async def login_user(session: AsyncSession, data: LoginRequest) -> TokenPair:
 
 
 async def referesh_token(session: AsyncSession, referesh_token: str) -> TokenPair:
-    payload = decode_token(referesh_token, expacted_type="referesh")
+    payload = decode_token(referesh_token, expected_type="refresh")
     try:
         user_id = UUID(payload["sub"])
         tenant_id = UUID(payload["tid"])

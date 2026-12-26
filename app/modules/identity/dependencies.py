@@ -26,14 +26,14 @@ class AuthContext:
 async def get_auth_context(
     credentails: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
 ) -> AuthContext:
-    if credentails is None or credentails.schema.lower() != "bearer":
+    if credentails is None or credentails.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing or invalid Authorization header",
             headers={"WWW-Authenticate": "Bearer"},
         )
     try:
-        payload = decode_token(credentails.credentials, expacted_type="access")
+        payload = decode_token(credentails.credentials, expected_type="access")
         return AuthContext(
             user_id=UUID(payload["sub"]),
             tenant_id=UUID(payload["tid"]),

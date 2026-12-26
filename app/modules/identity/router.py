@@ -49,7 +49,7 @@ async def login_endpoint(
     except InvalidCredentialsError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            details=str(exc),
+            detail=str(exc),
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 

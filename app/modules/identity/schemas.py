@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 class RegisterRequest(BaseModel):
     tenant_name: str = Field(..., min_length=2, max_length=128)
     tenant_slug: str = Field(
-        ..., min_length=2, max_length=128, pattern=r"^[a-z0-9]+(?:-[a-z0-0]+)*$"
+        ..., min_length=2, max_length=128, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
     )
     email: EmailStr
     password: str = Field(..., max_length=128, min_length=8)

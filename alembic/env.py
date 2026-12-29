@@ -5,12 +5,13 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+import app.modules.knowledge.models  # noqa: F401
 from alembic import context
 from app.core.config import settings
 from app.core.database import Base
 from app.modules.credit_ledger import models as credit_ledger_models  # noqa: F401
 from app.modules.identity.models import Tenant, User  # noqa: F401
-import app.modules.knowledge.models  # noqa: F401
+
 config = context.config
 
 if config.config_file_name is not None:

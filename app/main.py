@@ -11,6 +11,7 @@ from app.core.logging import get_logger, setup_logging
 from app.core.middleware import RequestContextMiddleware
 from app.modules.credit_ledger.router import router as credit_ledger_router
 from app.modules.identity.router import router as identity_router
+from app.modules.knowledge.router import router as knowledge_router
 
 setup_logging()
 logger = get_logger("knoflow.lifecycle")
@@ -63,6 +64,7 @@ def create_app() -> FastAPI:
 
     app.include_router(credit_ledger_router)
     app.include_router(identity_router)
+    app.include_router(knowledge_router, prefix="/api/v1")
     return app
 
 

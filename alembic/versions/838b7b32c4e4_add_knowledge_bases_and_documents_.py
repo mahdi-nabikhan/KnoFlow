@@ -5,17 +5,18 @@ Revises: c33ad5685ea7
 Create Date: 2026-12-29 10:52:17.004072
 
 """
-from typing import Sequence, Union
 
-from alembic import op
+from collections.abc import Sequence
+
 import sqlalchemy as sa
 
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "838b7b32c4e4"
-down_revision: Union[str, Sequence[str], None] = "c33ad5685ea7"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "c33ad5685ea7"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -71,7 +72,9 @@ def upgrade() -> None:
         sa.Column("storage_key", sa.String(length=512), nullable=False),
         sa.Column(
             "status",
-            sa.Enum("PENDING", "PROCESSING", "READY", "FAILED", name="document_status_enum"),
+            sa.Enum(
+                "PENDING", "PROCESSING", "READY", "FAILED", name="document_status_enum"
+            ),
             nullable=False,
         ),
         sa.Column("error_message", sa.Text(), nullable=True),
@@ -111,7 +114,9 @@ def upgrade() -> None:
         ),
         sa.UniqueConstraint("storage_key", name=op.f("uq_documents_storage_key")),
     )
-    op.create_index("ix_documents_kb_id", "documents", ["knowledge_base_id"], unique=False)
+    op.create_index(
+        "ix_documents_kb_id", "documents", ["knowledge_base_id"], unique=False
+    )
     op.create_index("ix_documents_tenant_id", "documents", ["tenant_id"], unique=False)
     # ### end Alembic commands ###
 

@@ -1,4 +1,4 @@
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from dataclasses import dataclass
 from typing import Annotated
 from uuid import UUID
@@ -62,6 +62,18 @@ async def get_tenant_db(
             {"tenant_id": str(auth.tenant_id)},
         )
         yield session
+
+
+def require_roles(*allowed_roles: UserRole) -> Callable:
+    async def _role_guard(auth: CurrentAuth) -> AuthContext:
+        if auth.role not in allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Insufficient permissions for this action",
+            )
+        return auth
+
+    return _role_guard
 
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
